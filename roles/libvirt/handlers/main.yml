@@ -1,11 +1,11 @@
 ---
-- name: Restart libvirt
+- name: Redémarrer libvirt
   ansible.builtin.systemd:
     name: libvirtd
     state: restarted
   failed_when: false
 
-- name: Restart virtqemud
+- name: Redémarrer virtqemud
   ansible.builtin.systemd:
     name: virtqemud
     state: restarted
