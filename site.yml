@@ -1,5 +1,5 @@
 ---
-- name: Deploy HCI cluster prerequisites
+- name: Deployer les prerequis du cluster HCI
   hosts: hci
   become: true
   gather_facts: true
