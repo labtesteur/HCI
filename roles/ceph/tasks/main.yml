@@ -1,5 +1,5 @@
 ---
-- name: Install Ceph prerequisites
+- name: Prérequis d'installation Ceph
   ansible.builtin.apt:
     name:
       - cephadm
@@ -9,7 +9,7 @@
     state: present
     update_cache: true
 
-- name: Create Ceph configuration directory
+- name: Créer le répertoire de configuration Ceph
   ansible.builtin.file:
     path: /etc/ceph
     state: directory
@@ -17,22 +17,22 @@
     group: root
     mode: "0755"
 
-- name: Check Ceph OSD disk
+- name: Vérifier les disques OSD Ceph
   ansible.builtin.stat:
     path: "{{ ceph_osd_device }}"
   register: ceph_disk
 
-- name: Fail if Ceph disk is missing
+- name: Erreur si le disque Ceph est manquant
   ansible.builtin.fail:
     msg: "Le disque Ceph /dev/sdb est absent sur {{ inventory_hostname }}"
   when: not ceph_disk.stat.exists
 
-- name: Check cephadm
+- name: Vérifier cephadm
   ansible.builtin.command:
     cmd: cephadm version
   register: cephadm_version
   changed_when: false
 
-- name: Display cephadm version
+- name: Afficher la version de cephadm
   ansible.builtin.debug:
     var: cephadm_version.stdout
