@@ -1,17 +1,17 @@
 ---
-- name: Add HCI nodes to Ceph cluster
+- name: Ajouter les noeuds HCI au cluster Ceph
   hosts: HCI-1
   become: true
   gather_facts: false
 
   tasks:
 
-    - name: Get Ceph cluster public SSH key
+    - name: Recuperer la cle SSH publique du cluster Ceph
       ansible.builtin.slurp:
         src: /etc/ceph/ceph.pub
       register: ceph_public_key
 
-    - name: Install Ceph SSH key on nodes to join
+    - name: Installer la cle SSH Ceph sur les noeuds a integrer
       ansible.posix.authorized_key:
         user: root
         key: "{{ ceph_public_key.content | b64decode }}"
@@ -19,7 +19,7 @@
       delegate_to: "{{ item }}"
       loop: "{{ groups['ceph_join'] }}"
 
-    - name: Add hosts to Ceph orchestrator
+    - name: Ajouter les hotes a l orchestrateur Ceph
       ansible.builtin.command:
         cmd: >
           cephadm shell -- ceph orch host add
@@ -32,17 +32,17 @@
         - ceph_host_add.rc != 0
         - "'already exists' not in ceph_host_add.stderr"
 
-    - name: Refresh devices
+    - name: Actualiser les peripheriques
       ansible.builtin.command:
         cmd: cephadm shell -- ceph orch device ls --refresh
       changed_when: false
 
-    - name: Display cluster hosts
+    - name: Afficher les hotes du cluster
       ansible.builtin.command:
         cmd: cephadm shell -- ceph orch host ls
       register: ceph_hosts
       changed_when: false
 
-    - name: Show cluster hosts
+    - name: Afficher les hotes du cluster
       ansible.builtin.debug:
         var: ceph_hosts.stdout_lines
