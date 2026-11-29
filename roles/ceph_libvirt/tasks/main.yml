@@ -1,10 +1,5 @@
 ---
-# ============================================================
-# Création du compte Ceph pour Libvirt
-# Exécuté une seule fois depuis HCI-1
-# ============================================================
-
-- name: Create Ceph client.libvirt user
+- name: Création de l'utilisateur Ceph client.libvirt
   ansible.builtin.command:
     cmd: >
       cephadm shell -- ceph auth get-or-create client.libvirt
@@ -14,7 +9,7 @@
   run_once: true
   changed_when: false
 
-- name: Get Ceph Libvirt key
+- name: Obtenir la clé Ceph Libvirt
   ansible.builtin.command:
     cmd: cephadm shell -- ceph auth get-key client.libvirt
   delegate_to: HCI-1
@@ -23,22 +18,14 @@
   changed_when: false
   no_log: true
 
-# ============================================================
-# Récupération de la configuration Ceph depuis HCI-1
-# ============================================================
-
-- name: Read Ceph configuration
+- name: Lire la configuration Ceph
   ansible.builtin.slurp:
     src: /etc/ceph/ceph.conf
   delegate_to: HCI-1
   run_once: true
   register: ceph_conf
 
-# ============================================================
-# Distribution de la configuration sur chaque hyperviseur
-# ============================================================
-
-- name: Create Ceph directory
+- name: Créer le répertoire Ceph
   ansible.builtin.file:
     path: /etc/ceph
     state: directory
@@ -46,7 +33,7 @@
     group: root
     mode: "0755"
 
-- name: Deploy Ceph configuration
+- name: Déployer la configuration Ceph
   ansible.builtin.copy:
     content: "{{ ceph_conf.content | b64decode }}"
     dest: /etc/ceph/ceph.conf
@@ -54,15 +41,11 @@
     group: root
     mode: "0644"
 
-# ============================================================
-# Secret Libvirt
-# ============================================================
-
-- name: Set common Libvirt secret UUID
+- name: Définir un UUID de secret Libvirt commun.
   ansible.builtin.set_fact:
     ceph_secret_uuid: "8c6a5c8e-7d91-4a89-a534-451312a93b01"
 
-- name: Create Libvirt secret XML
+- name: Créer le fichier XML du secret Libvirt
   ansible.builtin.copy:
     dest: /tmp/ceph-secret.xml
     mode: "0600"
@@ -74,19 +57,19 @@
         </usage>
       </secret>
 
-- name: Check existing Libvirt secret
+- name: Vérifier l'existance du secret Libvirt
   ansible.builtin.command:
     cmd: virsh secret-lookup-by-uuid {{ ceph_secret_uuid }}
   register: libvirt_secret
   changed_when: false
   failed_when: false
 
-- name: Define Libvirt Ceph secret
+- name: Définir le secret Libvirt Ceph
   ansible.builtin.command:
     cmd: virsh secret-define /tmp/ceph-secret.xml
   when: libvirt_secret.rc != 0
 
-- name: Set Libvirt Ceph secret value
+- name: Définir la valeur du secret Ceph dans Libvirt
   ansible.builtin.command:
     cmd: >
       virsh secret-set-value
@@ -95,11 +78,7 @@
   changed_when: false
   no_log: true
 
-# ============================================================
-# Définition du pool RBD
-# ============================================================
-
-- name: Create Libvirt RBD pool XML
+- name: Créer le fichier XML du pool RBD Libvirt
   ansible.builtin.copy:
     dest: /tmp/ceph-rbd-pool.xml
     mode: "0644"
@@ -117,19 +96,19 @@
         </source>
       </pool>
 
-- name: Check Libvirt RBD pool
+- name: Vérifier le pool RBD Libvirt
   ansible.builtin.command:
     cmd: virsh pool-info ceph-vm-pool
   register: libvirt_rbd_pool
   changed_when: false
   failed_when: false
 
-- name: Define Libvirt RBD pool
+- name: Définir le pool RBD Libvirt
   ansible.builtin.command:
     cmd: virsh pool-define /tmp/ceph-rbd-pool.xml
   when: libvirt_rbd_pool.rc != 0
 
-- name: Start Libvirt RBD pool
+- name: Démarrer le pool RBD Libvirt
   ansible.builtin.command:
     cmd: virsh pool-start ceph-vm-pool
   register: pool_start
@@ -138,21 +117,17 @@
     - pool_start.rc != 0
     - "'already active' not in pool_start.stderr"
 
-- name: Enable Libvirt RBD pool at boot
+- name: Activer le pool RBD Libvirt au démarrage
   ansible.builtin.command:
     cmd: virsh pool-autostart ceph-vm-pool
   changed_when: false
 
-# ============================================================
-# Vérification
-# ============================================================
-
-- name: Verify Libvirt RBD pool
+- name: Vérifier le pool RBD Libvirt
   ansible.builtin.command:
     cmd: virsh pool-info ceph-vm-pool
   register: ceph_pool_status
   changed_when: false
 
-- name: Display RBD pool status
+- name: Afficher l état du pool RBD
   ansible.builtin.debug:
     var: ceph_pool_status.stdout_lines
