@@ -1,25 +1,25 @@
 ---
-- name: Install Libvirt packages
+- name: Installer les paquets Libvirt
   ansible.builtin.apt:
     name: "{{ libvirt_packages }}"
     state: present
   notify: Restart libvirt
 
-- name: Enable Libvirt socket
+- name: Activer le socket Libvirt
   ansible.builtin.systemd:
     name: libvirtd.socket
     enabled: true
     state: started
   failed_when: false
 
-- name: Enable modular Libvirt QEMU socket
+- name: Activer le socket QEMU modulaire de Libvirt
   ansible.builtin.systemd:
     name: virtqemud.socket
     enabled: true
     state: started
   failed_when: false
 
-- name: Create local Libvirt image directory
+- name: Créer le répertoire local des images Libvirt
   ansible.builtin.file:
     path: /var/lib/libvirt/images
     state: directory
@@ -27,7 +27,7 @@
     group: root
     mode: "0755"
 
-- name: Verify Libvirt connection
+- name: Vérifier la connexion à Libvirt
   ansible.builtin.command: virsh -c qemu:///system list --all
   register: virsh_result
   changed_when: false 
