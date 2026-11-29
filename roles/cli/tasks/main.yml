@@ -1,10 +1,10 @@
 ---
-- name: Install HCI CLI tools
+- name: Installer les outils CLI HCI
   ansible.builtin.apt:
     name: "{{ cli_packages }}"
     state: present
 
-- name: Create HCI status command
+- name: Créer la commande de statut HCI
   ansible.builtin.copy:
     dest: /usr/local/sbin/hci-status
     owner: root
