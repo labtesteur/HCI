@@ -1,5 +1,5 @@
 ---
-- name: Bootstrap Ceph cluster on HCI-1
+- name: Initialiser le cluster Ceph sur HCI-1
   hosts: HCI-1
   become: true
   gather_facts: true
@@ -10,19 +10,19 @@
 
   tasks:
 
-    - name: Check if Ceph cluster already exists
+    - name: Verifier si le cluster Ceph existe deja
       ansible.builtin.stat:
         path: /etc/ceph/ceph.conf
       register: ceph_cluster
 
-    - name: Bootstrap Ceph cluster
+    - name: Initialiser le cluster Ceph
       ansible.builtin.command:
         cmd: >
           cephadm bootstrap
           --mon-ip {{ ceph_mon_ip }}
       when: not ceph_cluster.stat.exists
 
-    - name: Wait for Ceph cluster
+    - name: Attendre la disponibilite du cluster Ceph
       ansible.builtin.command:
         cmd: cephadm shell -- ceph status
       register: ceph_status
@@ -31,17 +31,17 @@
       until: ceph_status.rc == 0
       changed_when: false
 
-    - name: Refresh Ceph devices
+    - name: Actualiser les peripheriques Ceph
       ansible.builtin.command:
         cmd: cephadm shell -- ceph orch device ls --refresh
       changed_when: false
 
-    - name: Display available Ceph devices
+    - name: Afficher les peripheriques Ceph disponibles
       ansible.builtin.command:
         cmd: cephadm shell -- ceph orch device ls
       register: ceph_devices
       changed_when: false
 
-    - name: Show Ceph devices
+    - name: Afficher les peripheriques Ceph
       ansible.builtin.debug:
         var: ceph_devices.stdout_lines
