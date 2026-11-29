@@ -1,5 +1,5 @@
 ---
-- name: Configure Ceph RBD storage for Libvirt
+- name: Configurer le stockage Ceph RBD pour Libvirt
   hosts: hci
   become: true
   gather_facts: true
