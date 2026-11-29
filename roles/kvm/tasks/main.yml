@@ -1,5 +1,5 @@
 ---
-- name: Check CPU virtualization extensions
+- name: Vérifier les extensions de virtualisation du processeur
   ansible.builtin.shell: |
     set -o pipefail
     grep -Eoc '(vmx|svm)' /proc/cpuinfo
@@ -9,26 +9,26 @@
   changed_when: false
   failed_when: false
 
-- name: Stop when nested virtualization is unavailable
+- name: Arrêter si la virtualisation imbriquée n est pas disponible
   ansible.builtin.fail:
     msg: "Aucune extension VMX/SVM exposée à {{ inventory_hostname }}."
   when: virtualization_extensions.stdout | int == 0
 
-- name: Install KVM and QEMU packages
+- name: Installer les paquets KVM et QEMU
   ansible.builtin.apt:
     name: "{{ kvm_packages }}"
     state: present
 
-- name: Check KVM device
+- name: Vérifier le périphérique KVM
   ansible.builtin.stat:
     path: /dev/kvm
   register: kvm_device
 
-- name: Stop when KVM device is unavailable
+- name: Arrêter si le périphérique KVM n’est pas disponible
   ansible.builtin.fail:
     msg: "/dev/kvm est absent sur {{ inventory_hostname }}."
   when: not kvm_device.stat.exists
 
-- name: Load KVM module
+- name: Charger le module KVM
   ansible.builtin.command: modprobe kvm
   changed_when: false
